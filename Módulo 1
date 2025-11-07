@@ -1,0 +1,110 @@
+1. Esboço de Modelo de Grafo (ArrowApp):
+https://docs.google.com/document/d/12huuMu38KRzXWDeWwyjvrD-IYU28GeUQWS-0D_RDnic/edit?usp=sharing
+
+2. Script Cypher:
+
+// Criar Restrições
+CREATE CONSTRAINT IF NOT EXISTS FOR (u:User) REQUIRE u.name IS UNIQUE;
+CREATE CONSTRAINT IF NOT EXISTS FOR (m:Movie) REQUIRE m.title IS UNIQUE;
+CREATE CONSTRAINT IF NOT EXISTS FOR (s:Series) REQUIRE s.title IS UNIQUE;
+CREATE CONSTRAINT IF NOT EXISTS FOR (g:Genre) REQUIRE g.name IS UNIQUE;
+CREATE CONSTRAINT IF NOT EXISTS FOR (a:Actor) REQUIRE a.name IS UNIQUE;
+CREATE CONSTRAINT IF NOT EXISTS FOR (d:Director) REQUIRE d.name IS UNIQUE;
+
+// 1. Gêneros, Diretores e Atores (Usando MERGE para evitar duplicatas)
+MERGE (a:Genre {name: 'Ação'});
+MERGE (d:Genre {name: 'Drama'});
+MERGE (f:Genre {name: 'FicçãoCientífica'});
+MERGE (c:Genre {name: 'Comédia'});
+
+MERGE (dir1:Director {name: 'Christopher G.'});
+MERGE (dir2:Director {name: 'Sofia C.'});
+MERGE (dir3:Director {name: 'Quentin J.'});
+
+MERGE (act1:Actor {name: 'Léa S.'});
+MERGE (act2:Actor {name: 'Tom H.'});
+MERGE (act3:Actor {name: 'Emma B.'});
+MERGE (act4:Actor {name: 'Jack O.'});
+MERGE (act5:Actor {name: 'Ana R.'});
+MERGE (act6:Actor {name: 'Michael K.'});
+
+// 2. Criação de 10 Usuários
+CREATE (u1:User {name: 'Alice'});
+CREATE (u2:User {name: 'Bob'});
+CREATE (u3:User {name: 'Charlie'});
+CREATE (u4:User {name: 'Diana'});
+CREATE (u5:User {name: 'Ethan'});
+CREATE (u6:User {name: 'Fiona'});
+CREATE (u7:User {name: 'George'});
+CREATE (u8:User {name: 'Hannah'});
+CREATE (u9:User {name: 'Ian'});
+CREATE (u10:User {name: 'Jane'});
+
+// 3. Criação de 10 Filmes/Séries
+CREATE (m1:Movie {title: 'O Portal do Tempo', release_year: 2020});
+CREATE (m2:Movie {title: 'A Cidade Invisível', release_year: 2018});
+CREATE (m3:Movie {title: 'Ameaça na Fronteira', release_year: 2023});
+CREATE (m4:Movie {title: 'O Barco da Fortuna', release_year: 2017});
+CREATE (m5:Movie {title: 'Riso na Praia', release_year: 2024});
+CREATE (s1:Series {title: 'O Legado de Orion', seasons: 3});
+CREATE (s2:Series {title: 'Sombras da Mente', seasons: 2});
+CREATE (s3:Series {title: 'Código Vermelho', seasons: 4});
+CREATE (s4:Series {title: 'Vozes do Passado', seasons: 1});
+CREATE (s5:Series {title: 'Universo Paralelo', seasons: 5});
+
+// 1. RELACIONAMENTOS DE GÊNERO (IN_GENRE)
+MATCH (m:Movie {title: 'O Portal do Tempo'}), (f:Genre {name: 'FicçãoCientífica'}) CREATE (m)-[:IN_GENRE]->(f);
+MATCH (m:Movie {title: 'A Cidade Invisível'}), (d:Genre {name: 'Drama'}) CREATE (m)-[:IN_GENRE]->(d);
+MATCH (m:Movie {title: 'Ameaça na Fronteira'}), (a:Genre {name: 'Ação'}) CREATE (m)-[:IN_GENRE]->(a);
+MATCH (m:Movie {title: 'O Barco da Fortuna'}), (a:Genre {name: 'Ação'}) CREATE (m)-[:IN_GENRE]->(a);
+MATCH (m:Movie {title: 'Riso na Praia'}), (c:Genre {name: 'Comédia'}) CREATE (m)-[:IN_GENRE]->(c);
+
+MATCH (s:Series {title: 'O Legado de Orion'}), (f:Genre {name: 'FicçãoCientífica'}) CREATE (s)-[:IN_GENRE]->(f);
+MATCH (s:Series {title: 'Sombras da Mente'}), (d:Genre {name: 'Drama'}) CREATE (s)-[:IN_GENRE]->(d);
+MATCH (s:Series {title: 'Código Vermelho'}), (a:Genre {name: 'Ação'}) CREATE (s)-[:IN_GENRE]->(a);
+MATCH (s:Series {title: 'Vozes do Passado'}), (d:Genre {name: 'Drama'}) CREATE (s)-[:IN_GENRE]->(d);
+MATCH (s:Series {title: 'Universo Paralelo'}), (f:Genre {name: 'FicçãoCientífica'}) CREATE (s)-[:IN_GENRE]->(f);
+
+// 2. RELACIONAMENTOS DE CRÉDITOS (DIRECTED / ACTED_IN)
+MATCH (d:Director {name: 'Christopher G.'}), (m:Movie {title: 'O Portal do Tempo'}) CREATE (d)-[:DIRECTED]->(m);
+MATCH (d:Director {name: 'Sofia C.'}), (m:Movie {title: 'A Cidade Invisível'}) CREATE (d)-[:DIRECTED]->(m);
+MATCH (d:Director {name: 'Quentin J.'}), (m:Movie {title: 'Ameaça na Fronteira'}) CREATE (d)-[:DIRECTED]->(m);
+MATCH (d:Director {name: 'Christopher G.'}), (s:Series {title: 'O Legado de Orion'}) CREATE (d)-[:DIRECTED]->(s);
+MATCH (d:Director {name: 'Sofia C.'}), (s:Series {title: 'Sombras da Mente'}) CREATE (d)-[:DIRECTED]->(s);
+
+MATCH (a:Actor {name: 'Léa S.'}), (m:Movie {title: 'O Portal do Tempo'}) CREATE (a)-[:ACTED_IN]->(m);
+MATCH (a:Actor {name: 'Tom H.'}), (m:Movie {title: 'O Portal do Tempo'}) CREATE (a)-[:ACTED_IN]->(m);
+MATCH (a:Actor {name: 'Emma B.'}), (m:Movie {title: 'A Cidade Invisível'}) CREATE (a)-[:ACTED_IN]->(m);
+MATCH (a:Actor {name: 'Léa S.'}), (s:Series {title: 'O Legado de Orion'}) CREATE (a)-[:ACTED_IN]->(s);
+MATCH (a:Actor {name: 'Jack O.'}), (s:Series {title: 'Vozes do Passado'}) CREATE (a)-[:ACTED_IN]->(s);
+
+// 3. RELACIONAMENTOS DE USO (WATCHED) com Propriedades (rating e date)
+MATCH (u:User {name: 'Alice'}), (m:Movie {title: 'O Portal do Tempo'})
+CREATE (u)-[:WATCHED {rating: 5, date: date('2024-01-10')}]->(m);
+
+MATCH (u:User {name: 'Bob'}), (s:Series {title: 'Sombras da Mente'})
+CREATE (u)-[:WATCHED {rating: 4, date: date('2024-02-15')}]->(s);
+
+MATCH (u:User {name: 'Charlie'}), (m:Movie {title: 'Ameaça na Fronteira'})
+CREATE (u)-[:WATCHED {rating: 3, date: date('2024-03-01')}]->(m);
+
+MATCH (u:User {name: 'Diana'}), (s:Series {title: 'Código Vermelho'})
+CREATE (u)-[:WATCHED {rating: 5, date: date('2024-04-20')}]->(s);
+
+MATCH (u:User {name: 'Ethan'}), (m:Movie {title: 'Riso na Praia'})
+CREATE (u)-[:WATCHED {rating: 4, date: date('2024-05-18')}]->(m);
+
+MATCH (u:User {name: 'Fiona'}), (s:Series {title: 'Universo Paralelo'})
+CREATE (u)-[:WATCHED {rating: 5, date: date('2024-06-05')}]->(s);
+
+MATCH (u:User {name: 'George'}), (m:Movie {title: 'O Barco da Fortuna'})
+CREATE (u)-[:WATCHED {rating: 3, date: date('2024-07-25')}]->(m);
+
+MATCH (u:User {name: 'Hannah'}), (s:Series {title: 'O Legado de Orion'})
+CREATE (u)-[:WATCHED {rating: 4, date: date('2024-08-01')}]->(s);
+
+MATCH (u:User {name: 'Ian'}), (m:Movie {title: 'A Cidade Invisível'})
+CREATE (u)-[:WATCHED {rating: 5, date: date('2024-09-12')}]->(m);
+
+MATCH (u:User {name: 'Jane'}), (s:Series {title: 'Vozes do Passado'})
+CREATE (u)-[:WATCHED {rating: 3, date: date('2024-10-29')}]->(s);
